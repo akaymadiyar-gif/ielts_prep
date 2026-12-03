@@ -1,0 +1,122 @@
+import os
+import json
+import psycopg2
+
+
+def get_connection():
+    return psycopg2.connect(
+        host="localhost",
+        port=5432,
+        dbname="ielts_prep",
+        user="postgres",
+        password=os.environ.get("PG_PASSWORD"),
+    )
+
+
+def get_test(section):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT id, title, content FROM tests WHERE section = %s ORDER BY id LIMIT 1;",
+        (section,),
+    )
+    row = cursor.fetchone()
+
+    if row is None:
+        connection.close()
+        return None
+
+    test_id, title, content = row
+
+    cursor.execute(
+        "SELECT question_text, correct_answer FROM questions WHERE test_id = %s ORDER BY number;",
+        (test_id,),
+    )
+    rows = cursor.fetchall()
+    connection.close()
+
+    questions = []
+    answers = []
+    for question_text, correct_answer in rows:
+        questions.append(question_text)
+        answers.append(correct_answer)
+
+    return {
+        "id": test_id,
+        "title": title,
+        "text": content,
+        "questions": questions,
+        "answers": answers,
+    }
+
+
+def save_result(student_id, test_id, section, correct, total, band):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "INSERT INTO results (student_id, test_id, section, correct_count, total, band) "
+        "VALUES (%s, %s, %s, %s, %s, %s);",
+        (student_id, test_id, section, correct, total, band),
+    )
+
+    connection.commit()
+    connection.close()
+
+#история
+def get_results(student_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT created_at, section, correct_count, total, band FROM results "
+        "WHERE student_id = %s ORDER BY created_at;",
+        (student_id,),
+    )
+    rows = cursor.fetchall()
+
+    connection.close()
+    return rows
+
+
+def get_random_card():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT id, topic, card_text FROM speaking_cards ORDER BY RANDOM() LIMIT 1;")
+    row = cursor.fetchone()
+
+    connection.close()
+    return row
+
+def get_writing_task(task_type):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT id, title, prompt, chart_data FROM writing_tasks WHERE task_type = %s ORDER BY id LIMIT 1;",
+        (task_type,),
+    )
+    row = cursor.fetchone()
+    connection.close()
+
+    if row is None:
+        return None
+
+    task_id, title, prompt, chart_data = row
+    return {"id": task_id, "task_type": task_type, "title": title, "prompt": prompt, "chart_data": chart_data}
+
+
+def save_essay(student_id, task_id, essay_text, word_count, band, feedback):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "INSERT INTO essays (student_id, writing_task_id, essay_text, word_count, band, feedback) "
+        "VALUES (%s, %s, %s, %s, %s, %s);",
+        (student_id, task_id, essay_text, word_count, band, json.dumps(feedback)),
+    )
+
+    connection.commit()
+    connection.close()
