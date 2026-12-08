@@ -1,4 +1,4 @@
-from db import get_connection
+from backend.database.db import get_connection
 
 SQL = """
 TRUNCATE students, tests, questions, results, writing_tasks, essays, speaking_cards RESTART IDENTITY CASCADE;

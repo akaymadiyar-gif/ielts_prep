@@ -1,9 +1,11 @@
-from db import get_connection
+from backend.database.db import get_connection
 
 SQL = """
 CREATE TABLE IF NOT EXISTS students (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
+    login TEXT UNIQUE,
+    password_hash TEXT,
     created_at TIMESTAMP DEFAULT NOW()
 );
 

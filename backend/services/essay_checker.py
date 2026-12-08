@@ -6,14 +6,12 @@ from google import genai
 client = genai.Client()
 
 
-# Одна ошибка в эссе
 class EssayMistake(BaseModel):
     original: str
     correction: str
     explanation: str
 
 
-# Полный разбор эссе от ИИ
 class EssayFeedback(BaseModel):
     task_score: float
     coherence: float
@@ -24,7 +22,6 @@ class EssayFeedback(BaseModel):
     advice: str
 
 
-# Отправляем эссе ИИ и получаем разбор
 def check_essay(task, essay_text):
     if task["task_type"] == 1:
         task_info = "Это Writing Task 1. Данные графика: " + json.dumps(task["chart_data"])

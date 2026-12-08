@@ -1,12 +1,13 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Literal
+from psycopg2.errors import UniqueViolation
 
-from bands import TestAnswer, Scores, get_band, get_overall, get_weakest
-from checker import check_answers, to_40
-from explainer import explain_mistakes
-from db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay
-from essay_checker import check_essay
+from backend.services.bands import TestAnswer, Scores, get_band, get_overall, get_weakest
+from backend.services.checker import check_answers, to_40
+from backend.services.explainer import explain_mistakes
+from backend.database.db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay, create_student, find_student
+from backend.services.essay_checker import check_essay
 
 
 app = FastAPI()
@@ -18,6 +19,16 @@ class CheckRequest(BaseModel):
 class EssayRequest(BaseModel):
     student_id: int
     essay_text: str
+
+class RegisterRequest(BaseModel):
+    name: str = Field(min_length=1)
+    login: str = Field(min_length=3)
+    password: str = Field(min_length=6)
+
+
+class LoginRequest(BaseModel):
+    login: str
+    password: str
 
 
 @app.get("/")
@@ -120,3 +131,22 @@ def check_writing(task_type: int, request: EssayRequest):
         min_words = 250
 
     return {"word_count": word_count, "min_words": min_words, "feedback": feedback}
+
+
+@app.post("/register")
+def register(request: RegisterRequest):
+    try:
+        student_id = create_student(request.name, request.login, request.password)
+    except UniqueViolation:
+        raise HTTPException(status_code=409, detail="Такой логин уже занят")
+    return {"student_id": student_id, "name": request.name}
+
+
+@app.post("/login")
+def login(request: LoginRequest):
+    row = find_student(request.login, request.password)
+    if row is None:
+        raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+
+    student_id, name = row
+    return {"student_id": student_id, "name": name}

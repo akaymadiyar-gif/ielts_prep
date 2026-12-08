@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from google import genai
-from checker import check_answers
+from backend.services.checker import check_answers
 
 client = genai.Client()
 

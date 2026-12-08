@@ -1,4 +1,4 @@
-from bands import get_band, TestAnswer
+from backend.services.bands import get_band, TestAnswer
 
 
 def check_answers(student_answers, correct_answers):

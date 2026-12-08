@@ -1,6 +1,7 @@
 import os
 import json
 import psycopg2
+import hashlib
 
 
 def get_connection():
@@ -120,3 +121,39 @@ def save_essay(student_id, task_id, essay_text, word_count, band, feedback):
 
     connection.commit()
     connection.close()
+
+
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+
+#зарегать нового студента
+def create_student(name, login, password):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "INSERT INTO students (name, login, password_hash) VALUES (%s, %s, %s) RETURNING id;",
+        (name, login, hash_password(password)),
+    )
+    student_id = cursor.fetchone()[0]
+
+    connection.commit()
+
+    connection.close()
+    return student_id
+
+
+#найти студента по логину и паролю
+def find_student(login, password):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT id, name FROM students WHERE login = %s AND password_hash = %s;",
+        (login, hash_password(password)),
+    )
+    row = cursor.fetchone()
+
+    connection.close()
+    return row
