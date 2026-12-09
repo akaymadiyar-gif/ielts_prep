@@ -1,13 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
-from psycopg2.errors import UniqueViolation
+from psycopg2.errors import UniqueViolation, ForeignKeyViolation
 
 from backend.services.bands import TestAnswer, Scores, get_band, get_overall, get_weakest
 from backend.services.checker import check_answers, to_40
 from backend.services.explainer import explain_mistakes
 from backend.database.db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay, create_student, find_student
 from backend.services.essay_checker import check_essay
+from backend.database import admin_db
 
 
 app = FastAPI()
@@ -29,6 +30,28 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     login: str
     password: str
+
+
+class TestData(BaseModel):
+    section: Literal["Reading", "Listening"]
+    title: str = Field(min_length=1)
+    content: str = Field(min_length=1)
+    audio_file: str | None = None
+    questions: list[str] = Field(min_length=1)
+    answers: list[str] = Field(min_length=1)
+
+
+class WritingData(BaseModel):
+    task_type: Literal[1, 2]
+    title: str = Field(min_length=1)
+    prompt: str = Field(min_length=1)
+    chart_data: dict | None = None
+
+
+class CardData(BaseModel):
+    topic: str = Field(min_length=1)
+    card_text: str = Field(min_length=1)
+
 
 
 @app.get("/")
@@ -150,3 +173,88 @@ def login(request: LoginRequest):
 
     student_id, name = row
     return {"student_id": student_id, "name": name}
+
+
+#Преподаватель: тесты
+
+def check_count(data):
+    if len(data.questions) != len(data.answers):
+        raise HTTPException(status_code=400, detail="Вопросов и ответов должно быть одинаково")
+
+
+@app.get("/admin/tests")
+def admin_list_tests():
+    return admin_db.list_tests()
+
+
+@app.post("/admin/tests")
+def admin_create_test(data: TestData):
+    check_count(data)
+    test_id = admin_db.create_test(data.model_dump())
+    return {"id": test_id}
+
+
+@app.put("/admin/tests/{test_id}")
+def admin_update_test(test_id: int, data: TestData):
+    check_count(data)
+    if not admin_db.update_test(test_id, data.model_dump()):
+        raise HTTPException(status_code=404, detail="Тест не найден")
+    return {"message": "Тест обновлён"}
+
+
+@app.delete("/admin/tests/{test_id}")
+def admin_delete_test(test_id: int):
+    if not admin_db.delete_test(test_id):
+        raise HTTPException(status_code=404, detail="Тест не найден")
+    return {"message": "Тест удалён"}
+
+
+#Преподаватель: Writing
+
+@app.get("/admin/writing")
+def admin_list_writing():
+    return admin_db.list_writing_tasks()
+
+
+@app.post("/admin/writing")
+def admin_create_writing(data: WritingData):
+    task_id = admin_db.create_writing_task(data.model_dump())
+    return {"id": task_id}
+
+
+@app.delete("/admin/writing/{task_id}")
+def admin_delete_writing(task_id: int):
+    try:
+        deleted = admin_db.delete_writing_task(task_id)
+    except ForeignKeyViolation:
+        raise HTTPException(status_code=409, detail="Нельзя удалить: по этому заданию уже есть эссе")
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Задание не найдено")
+    return {"message": "Задание удалено"}
+
+
+#Преподаватель: Speaking
+
+@app.get("/admin/speaking")
+def admin_list_cards():
+    return admin_db.list_cards()
+
+
+@app.post("/admin/speaking")
+def admin_create_card(data: CardData):
+    card_id = admin_db.create_card(data.model_dump())
+    return {"id": card_id}
+
+
+@app.delete("/admin/speaking/{card_id}")
+def admin_delete_card(card_id: int):
+    if not admin_db.delete_card(card_id):
+        raise HTTPException(status_code=404, detail="Карточка не найдена")
+    return {"message": "Карточка удалена"}
+
+
+#Преподаватель: все результаты
+
+@app.get("/admin/results")
+def admin_results():
+    return admin_db.all_results()
