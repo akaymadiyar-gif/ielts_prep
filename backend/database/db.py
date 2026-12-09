@@ -19,7 +19,7 @@ def get_test(section):
     cursor = connection.cursor()
 
     cursor.execute(
-        "SELECT id, title, content FROM tests WHERE section = %s ORDER BY id LIMIT 1;",
+        "SELECT id, title, content, audio_file FROM tests WHERE section = %s ORDER BY id LIMIT 1;",
         (section,),
     )
     row = cursor.fetchone()
@@ -28,7 +28,7 @@ def get_test(section):
         connection.close()
         return None
 
-    test_id, title, content = row
+    test_id, title, content, audio_file = row
 
     cursor.execute(
         "SELECT question_text, correct_answer FROM questions WHERE test_id = %s ORDER BY number;",
@@ -49,6 +49,7 @@ def get_test(section):
         "text": content,
         "questions": questions,
         "answers": answers,
+        "audio_file": audio_file,
     }
 
 

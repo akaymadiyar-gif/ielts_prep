@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
 from psycopg2.errors import UniqueViolation, ForeignKeyViolation
@@ -54,9 +55,6 @@ class CardData(BaseModel):
 
 
 
-@app.get("/")
-def home():
-    return {"message": "IELTS Prep API работает"}
 
 
 @app.get("/tests/{section}")
@@ -258,3 +256,7 @@ def admin_delete_card(card_id: int):
 @app.get("/admin/results")
 def admin_results():
     return admin_db.all_results()
+
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
