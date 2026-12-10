@@ -7,7 +7,7 @@ from psycopg2.errors import UniqueViolation, ForeignKeyViolation
 from backend.services.bands import TestAnswer, Scores, get_band, get_overall, get_weakest
 from backend.services.checker import check_answers, to_40
 from backend.services.explainer import explain_mistakes
-from backend.database.db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay, create_student, find_student
+from backend.database.db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay, create_student, find_student, get_stats
 from backend.services.essay_checker import check_essay
 from backend.database import admin_db
 
@@ -256,6 +256,21 @@ def admin_delete_card(card_id: int):
 @app.get("/admin/results")
 def admin_results():
     return admin_db.all_results()
+
+
+@app.get("/stats/{student_id}")
+def read_stats(student_id: int):
+    return get_stats(student_id)
+
+
+@app.get("/admin/stats/sections")
+def admin_section_stats():
+    return admin_db.section_stats()
+
+
+@app.get("/admin/stats/students")
+def admin_student_rating():
+    return admin_db.student_rating()
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")

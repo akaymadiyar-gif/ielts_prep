@@ -158,3 +158,18 @@ def find_student(login, password):
 
     connection.close()
     return row
+
+
+def get_stats(student_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT section, COUNT(*), ROUND(AVG(band)::numeric, 1), MAX(band)
+        FROM results
+        WHERE student_id = %s
+        GROUP BY section
+        ORDER BY AVG(band)
+    """, (student_id,))
+    rows = cur.fetchall()
+    conn.close()
+    return rows

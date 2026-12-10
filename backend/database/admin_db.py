@@ -148,3 +148,34 @@ def all_results():
     rows = cur.fetchall()
     conn.close()
     return rows
+
+
+# Статистика
+
+def section_stats():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT section, COUNT(*), ROUND(AVG(band)::numeric, 1)
+        FROM results
+        GROUP BY section
+        ORDER BY section
+    """)
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+
+def student_rating():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT students.name, COUNT(*), ROUND(AVG(results.band)::numeric, 1)
+        FROM results
+        JOIN students ON results.student_id = students.id
+        GROUP BY students.id, students.name
+        ORDER BY AVG(results.band) DESC
+    """)
+    rows = cur.fetchall()
+    conn.close()
+    return rows
