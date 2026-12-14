@@ -14,14 +14,14 @@ def get_connection():
     )
 
 
-def get_test(section):
+def get_test(section, test_id=None):
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
-        "SELECT id, title, content, audio_file FROM tests WHERE section = %s ORDER BY id LIMIT 1;",
-        (section,),
-    )
+    if test_id is None:
+        cursor.execute("SELECT id, title, content, audio_file FROM tests WHERE section=%s ORDER BY RANDOM() LIMIT 1", (section,))
+    else:
+        cursor.execute("SELECT id, title, content, audio_file FROM tests WHERE section=%s AND id=%s", (section, test_id))
     row = cursor.fetchone()
 
     if row is None:

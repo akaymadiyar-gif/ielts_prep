@@ -70,3 +70,17 @@ th, td {
     padding: 8px;
     text-align: left;
 }
+
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+
+[hidden] {
+    display: none !important;
+}

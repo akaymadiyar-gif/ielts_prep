@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>IELTS Prep — Speaking</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <a href="/home.html">← На главную</a>
+    <h1>Speaking Part 2</h1>
+
+    <h2 id="topic"></h2>
+    <p id="card-text" class="text"></p>
+
+    <h1 id="timer">1:00</h1>
+    <p id="status">Нажми «Начать»: 1 минута на подготовку, потом 2 минуты ответа</p>
+
+    <button id="start-button" onclick="startPreparation()">Начать</button>
+    <button id="stop-button" onclick="stopRecording()" hidden>Закончить ответ</button>
+    <button onclick="loadCard()">Другая карточка</button>
+
+    <p><audio id="player" controls hidden></audio></p>
+</div>
+<script src="/js/speaking.js"></script>
+</body>
+</html>

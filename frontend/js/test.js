@@ -4,6 +4,7 @@ if (!studentId) {
 }
 
 const section = new URLSearchParams(window.location.search).get("section");
+let testId = null;
 let questionCount = 0;
 
 async function loadTest() {
@@ -13,6 +14,7 @@ async function loadTest() {
         return;
     }
     const test = await response.json();
+    testId = test.id;
     document.getElementById("title").textContent = section + ": " + test.title;
 
     if (section === "Listening") {
@@ -43,7 +45,7 @@ async function checkAnswers() {
     const response = await fetch("/tests/" + section + "/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ student_id: Number(studentId), answers: answers }),
+        body: JSON.stringify({ student_id: Number(studentId), test_id: testId, answers: answers }),
     });
     const data = await response.json();
 

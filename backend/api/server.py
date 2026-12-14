@@ -16,6 +16,7 @@ app = FastAPI()
 
 class CheckRequest(BaseModel):
     student_id: int
+    test_id: int
     answers: list[str]
 
 class EssayRequest(BaseModel):
@@ -71,7 +72,7 @@ def read_test(section: Literal["Reading", "Listening"]):
 
 @app.post("/tests/{section}/check")
 def check_test(section: Literal["Reading", "Listening"], request: CheckRequest):
-    test = get_test(section)
+    test = get_test(section, request.test_id)
     if test is None:
         raise HTTPException(status_code=404, detail="Тест не найден")
     if len(request.answers) != len(test["answers"]):

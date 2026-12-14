@@ -63,6 +63,10 @@ CREATE TABLE IF NOT EXISTS speaking_cards (
     topic TEXT NOT NULL,
     card_text TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_results_student ON results(student_id);
+CREATE INDEX IF NOT EXISTS idx_questions_test ON questions(test_id);
+CREATE INDEX IF NOT EXISTS idx_essays_student ON essays(student_id);
 """
 
 connection = get_connection()

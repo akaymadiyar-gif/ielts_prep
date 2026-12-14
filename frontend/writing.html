@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>IELTS Prep — Writing</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <a href="/home.html">← На главную</a>
+    <h1 id="title"></h1>
+    <p id="prompt" class="text"></p>
+
+    <div id="chart-box" hidden>
+        <canvas id="chart"></canvas>
+    </div>
+
+    <h2>Твоё эссе</h2>
+    <textarea id="essay" rows="15" oninput="countWords()"></textarea>
+    <p id="word-count">Слов: 0</p>
+    <button id="check-button" onclick="checkEssay()">Проверить</button>
+
+    <div id="result"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/writing.js"></script>
+</body>
+</html>
