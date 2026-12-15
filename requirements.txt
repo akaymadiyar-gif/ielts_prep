@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+psycopg2-binary
+google-genai
+requests
+pyqt5
+python-dotenv

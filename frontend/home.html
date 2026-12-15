@@ -2,30 +2,53 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IELTS Prep — главная</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <div class="container">
-    <h1>Привет, <span id="name"></span>!</h1>
+    <div class="header">
+        <h1>Привет, <span id="name"></span>!</h1>
+        <button class="secondary" onclick="logout()">Выйти</button>
+    </div>
 
-    <a class="button" href="/test.html?section=Listening">Listening</a>
-    <a class="button" href="/test.html?section=Reading">Reading</a>
-    <a class="button" href="/writing.html?task=1">Writing Task 1</a>
-    <a class="button" href="/writing.html?task=2">Writing Task 2</a>
-    <a class="button" href="/speaking.html">Speaking</a>
-    <button onclick="logout()">Выйти</button>
-
+    <div class="sections">
+        <a class="section-card" href="/test.html?section=Listening">
+            <div class="icon">🎧</div>
+            <b>Listening</b>
+            <span>Аудио и вопросы</span>
+        </a>
+        <a class="section-card" href="/test.html?section=Reading">
+            <div class="icon">📖</div>
+            <b>Reading</b>
+            <span>Текст и вопросы</span>
+        </a>
+        <a class="section-card" href="/writing.html?task=1">
+            <div class="icon">📊</div>
+            <b>Writing Task 1</b>
+            <span>Описание графика</span>
+        </a>
+        <a class="section-card" href="/writing.html?task=2">
+            <div class="icon">✍️</div>
+            <b>Writing Task 2</b>
+            <span>Эссе</span>
+        </a>
+        <a class="section-card" href="/speaking.html">
+            <div class="icon">🎤</div>
+            <b>Speaking</b>
+            <span>Карточка и запись</span>
+        </a>
+    </div>
 
     <h2>Статистика</h2>
     <table>
         <thead>
-        <tr><th>Раздел</th><th>Попыток</th><th>Средний балл</th><th>Лучший балл</th></tr>
-    </thead>
-    <tbody id="stats"></tbody>
+            <tr><th>Раздел</th><th>Попыток</th><th>Средний балл</th><th>Лучший балл</th></tr>
+        </thead>
+        <tbody id="stats"></tbody>
     </table>
     <p id="weakest"></p>
-
 
     <h2>Мои результаты</h2>
     <table>

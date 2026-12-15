@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Prep — регистрация</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container auth">
+    <h1>Регистрация</h1>
+    <p class="subtitle">Создай аккаунт, чтобы сохранять результаты</p>
+
+    <form onsubmit="register(); return false;">
+        <label for="reg-name">Имя</label>
+        <input id="reg-name" placeholder="Как тебя зовут">
+
+        <label for="reg-login">Логин</label>
+        <input id="reg-login" placeholder="От 3 символов">
+
+        <label for="reg-password">Пароль</label>
+        <input id="reg-password" type="password" placeholder="От 6 символов">
+
+        <button class="full" type="submit">Зарегистрироваться</button>
+    </form>
+
+    <p id="error" class="error"></p>
+    <p class="switch">Уже есть аккаунт? <a href="/">Войти</a></p>
+</div>
+<script src="/js/login.js"></script>
+</body>
+</html>

@@ -2,25 +2,27 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IELTS Prep — вход</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<div class="container">
+<div class="container auth">
     <h1>IELTS Prep</h1>
+    <p class="subtitle">Войди, чтобы продолжить подготовку</p>
 
-    <h2>Вход</h2>
-    <input id="login-login" placeholder="Логин">
-    <input id="login-password" type="password" placeholder="Пароль">
-    <button onclick="login()">Войти</button>
+    <form onsubmit="login(); return false;">
+        <label for="login-login">Логин</label>
+        <input id="login-login" placeholder="Твой логин">
 
-    <h2>Регистрация</h2>
-    <input id="reg-name" placeholder="Имя">
-    <input id="reg-login" placeholder="Логин (от 3 символов)">
-    <input id="reg-password" type="password" placeholder="Пароль (от 6 символов)">
-    <button onclick="register()">Зарегистрироваться</button>
+        <label for="login-password">Пароль</label>
+        <input id="login-password" type="password" placeholder="Твой пароль">
+
+        <button class="full" type="submit">Войти</button>
+    </form>
 
     <p id="error" class="error"></p>
+    <p class="switch">Нет аккаунта? <a href="/register.html">Зарегистрироваться</a></p>
 </div>
 <script src="/js/login.js"></script>
 </body>
