@@ -6,10 +6,10 @@ import hashlib
 
 def get_connection():
     return psycopg2.connect(
-        host="localhost",
-        port=5432,
-        dbname="ielts_prep",
-        user="postgres",
+        host=os.environ.get("PG_HOST"),
+        port=os.environ.get("PG_PORT"),
+        dbname=os.environ.get("PG_DB"),
+        user=os.environ.get("PG_USER"),
         password=os.environ.get("PG_PASSWORD"),
     )
 
