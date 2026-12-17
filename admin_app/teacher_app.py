@@ -14,14 +14,14 @@ class TeacherApp(QWidget):
         self.setWindowTitle("IELTS Prep — преподаватель")
         self.resize(700, 600)
 
-        # Таблица результатов
+        #Таблица результатов
         self.table = QTableWidget()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Студент", "Раздел", "Балл", "Дата"])
         refresh_button = QPushButton("Обновить результаты")
         refresh_button.clicked.connect(self.load_results)
 
-        # Форма новой карточки Speaking
+        #Форма новой карточки Speaking
         self.topic = QLineEdit()
         self.topic.setPlaceholderText("Тема, например Hobby")
         self.card_text = QLineEdit()
@@ -29,7 +29,6 @@ class TeacherApp(QWidget):
         add_button = QPushButton("Добавить карточку")
         add_button.clicked.connect(self.add_card)
 
-        # Расставляем всё сверху вниз
         layout = QVBoxLayout()
         layout.addWidget(QLabel("Результаты студентов"))
         layout.addWidget(self.table)
