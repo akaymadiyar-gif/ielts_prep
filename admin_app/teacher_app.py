@@ -29,6 +29,11 @@ class TeacherApp(QWidget):
         add_button = QPushButton("Добавить карточку")
         add_button.clicked.connect(self.add_card)
 
+
+        backup_button = QPushButton("Сделать бэкап базы")
+        backup_button.clicked.connect(self.make_backup)
+
+
         layout = QVBoxLayout()
         layout.addWidget(QLabel("Результаты студентов"))
         layout.addWidget(self.table)
@@ -37,6 +42,8 @@ class TeacherApp(QWidget):
         layout.addWidget(self.topic)
         layout.addWidget(self.card_text)
         layout.addWidget(add_button)
+        layout.addWidget(QLabel("База данных"))
+        layout.addWidget(backup_button)
         self.setLayout(layout)
 
         self.load_results()
@@ -68,6 +75,19 @@ class TeacherApp(QWidget):
             self.card_text.clear()
         else:
             QMessageBox.warning(self, "Ошибка", "Заполни тему и текст")
+
+    def make_backup(self):
+        try:
+            response = requests.post(API + "/admin/backup")
+        except requests.ConnectionError:
+            QMessageBox.warning(self, "Ошибка", "Сервер не запущен")
+            return
+
+        data = response.json()
+        if response.ok:
+            QMessageBox.information(self, "Готово", "Бэкап сохранён: " + data["file"])
+        else:
+            QMessageBox.warning(self, "Ошибка", data["detail"])
 
 
 app = QApplication(sys.argv)

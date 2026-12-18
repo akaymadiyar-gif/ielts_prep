@@ -10,6 +10,7 @@ from backend.services.explainer import explain_mistakes
 from backend.database.db import get_test, save_result, get_results, get_random_card, get_writing_task, save_essay, create_student, find_student, get_stats
 from backend.services.essay_checker import check_essay
 from backend.database import admin_db
+from backend.database.backup import make_backup
 
 
 app = FastAPI()
@@ -273,6 +274,12 @@ def admin_section_stats():
 def admin_student_rating():
     return admin_db.student_rating()
 
+@app.post("/admin/backup")
+def admin_backup():
+    file_name = make_backup()
+    if file_name is None:
+        raise HTTPException(status_code=500, detail="Не удалось сделать бэкап, ошибка в терминале сервера")
+    return {"message": "Бэкап сохранён", "file": file_name}
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
